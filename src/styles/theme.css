@@ -1,0 +1,455 @@
+/**
+ * Real Estate SaaS - Design tokens & theme variables
+ * Extend globals.css imports with these values
+ */
+
+:root {
+  /* Blue (Primary) */
+  --color-blue-50: #ecf3ff;
+  --color-blue-100: #c3d9ff;
+  --color-blue-200: #a7c6ff;
+  --color-blue-300: #7eacff;
+  --color-blue-400: #659cff;
+  --color-blue-500: #3f83ff;
+  --color-blue-600: #3977e8;
+  --color-blue-700: #2d5db5;
+  --color-blue-800: #23488c;
+  --color-blue-900: #1a376b;
+
+  /* Purple (Secondary) */
+  --color-purple-50: #fbecff;
+  --color-purple-100: #f2c3ff;
+  --color-purple-200: #eca7ff;
+  --color-purple-300: #e37eff;
+  --color-purple-400: #dd65ff;
+  --color-purple-500: #d53fff;
+  --color-purple-600: #c239e8;
+  --color-purple-700: #972db5;
+  --color-purple-800: #75238c;
+  --color-purple-900: #591b6b;
+
+  /* Background colors */
+  --bg-1: #fffefe;
+  --bg-2: #f9fafb;
+
+  /* Text colors */
+  --text-primary: #080708;
+  /* Text 1 - light bg */
+  --text-secondary: #686b70;
+  /* Sub Text 1 - light bg */
+  --text-on-dark: #fbfcff;
+  /* Text 2 - dark bg */
+  --text-on-dark-sub: #bdbdbf;
+  /* Sub Text 2 - dark bg */
+  --text-1-light-bg: #080708;
+  --sub-text-1-light-bg: #686b70;
+  --text-2-dark-bg: #fbfcff;
+  --sub-text-2-dark-bg: #bdbdbf;
+
+  /* Status colors */
+  --color-success: #24a850;
+  --color-error: #b00020;
+
+  /* Disabled states */
+  --color-disabled-bg: #eeeeee;
+  --color-disabled-text: #9c9e9e;
+
+  /* Semantic aliases used across components */
+  --color-primary: var(--color-blue-500);
+  --color-primary-hover: var(--color-blue-600);
+  --color-primary-dark: var(--color-blue-700);
+  --color-primary-soft: var(--color-blue-50);
+  --color-secondary: var(--color-purple-500);
+  --color-secondary-hover: var(--color-purple-600);
+  --color-secondary-dark: var(--color-purple-700);
+  --color-secondary-soft: var(--color-purple-50);
+  --overlay-dark: rgba(8, 7, 8, 0.8);
+
+  /* UI tokens */
+  --line-soft: #dfe6f4;
+  --surface-soft: var(--bg-2);
+  --card-shadow: 0px 4px 70px 4px rgba(13, 13, 13, 0.08);
+
+  /* Spacing */
+  /* Section vertical padding: desktop 80px, mobile 40px */
+  --section-padding: 80px;
+  /* desktop */
+  --section-padding-mobile: 40px;
+  /* mobile */
+  --container-max: 1280px;
+  --section-side-margin-desktop: 120px;
+  --section-side-margin-mobile: 16px;
+  /* Grid gutter used across site */
+  --grid-gutter: 16px;
+  --navbar-height: 84px;
+
+  /* Typography */
+  --font-heading: var(--font-playfair), serif;
+  --font-body: var(--font-lato), system-ui, sans-serif;
+  --fs-h1: 52px;
+  --lh-h1: 1.23;
+  /* 52/64 style scale */
+  --fs-h2: 38px;
+  --lh-h2: 1.25;
+  --fs-h3: 28px;
+  --lh-h3: 1.3;
+  --fs-h4: 22px;
+  --lh-h4: 1.35;
+  --fs-body-18: 18px;
+  --lh-body-18: 1.5;
+  --fs-body-16: 16px;
+  --lh-body-16: 1.35;
+  --fs-small-1: 14px;
+  --lh-small-1: 1.4;
+  --fs-small-2: 12px;
+  --lh-small-2: 1.35;
+}
+
+.site-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--section-side-margin-mobile);
+}
+
+.type-h1 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+  font-weight: 700;
+}
+
+.type-h2 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  font-weight: 700;
+}
+
+.type-h3 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: 700;
+}
+
+.type-h4 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h4);
+  line-height: var(--lh-h4);
+  font-weight: 700;
+}
+
+.type-h4-semi {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h4);
+  line-height: var(--lh-h4);
+  font-weight: 600;
+}
+
+.type-body-18 {
+  font-family: var(--font-body);
+  font-size: var(--fs-body-18);
+  line-height: var(--lh-body-18);
+  font-weight: 400;
+}
+
+.type-body-18-semi {
+  font-family: var(--font-body);
+  font-size: var(--fs-body-18);
+  line-height: var(--lh-body-18);
+  font-weight: 600;
+}
+
+.type-body-16 {
+  font-family: var(--font-body);
+  font-size: var(--fs-body-16);
+  line-height: var(--lh-body-16);
+  font-weight: 400;
+}
+
+.type-body-16-semi {
+  font-family: var(--font-body);
+  font-size: var(--fs-body-16);
+  line-height: var(--lh-body-16);
+  font-weight: 600;
+}
+
+.type-small-1 {
+  font-family: var(--font-body);
+  font-size: var(--fs-small-1);
+  line-height: var(--lh-small-1);
+  font-weight: 400;
+}
+
+.type-small-2 {
+  font-family: var(--font-body);
+  font-size: var(--fs-small-2);
+  line-height: var(--lh-small-2);
+  font-weight: 400;
+}
+
+@media (min-width: 1024px) {
+  .site-container {
+    padding-inline: var(--section-side-margin-desktop);
+  }
+}
+
+/* Enforce Figma-aligned page section rhythm:
+   desktop = 80px, mobile = 40px.
+   Only target top-level sections inside <main> so nested component sections
+   (e.g. floor plan/amenities internals) keep their own local spacing. */
+main>section[class*="py-"],
+main>section[class*="pt-"],
+main>section[class*="pb-"],
+main>section.section,
+main>.section {
+  padding-top: var(--section-padding) !important;
+  padding-bottom: var(--section-padding) !important;
+}
+
+main>section.blogs-title-no-pb {
+  padding-bottom: 0 !important;
+}
+
+/* Blogs page spacing override:
+   global top-level sections are 80px; blogs needs 50% less vertical space. */
+main > section.blogs-page-half-space {
+  padding-top: calc(var(--section-padding) / 2) !important;
+  padding-bottom: calc(var(--section-padding) / 2) !important;
+}
+
+main > section.blogs-page-half-space.blogs-title-no-pb {
+  padding-bottom: 0 !important;
+}
+
+@media (max-width: 767px) {
+
+  main>section[class*="py-"],
+  main>section[class*="pt-"],
+  main>section[class*="pb-"],
+  main>section.section,
+  main>.section {
+    padding-top: var(--section-padding-mobile) !important;
+    padding-bottom: var(--section-padding-mobile) !important;
+  }
+
+  main>section.blogs-title-no-pb {
+    padding-bottom: 0 !important;
+  }
+
+  main > section.blogs-page-half-space {
+    padding-top: calc(var(--section-padding-mobile) / 2) !important;
+    padding-bottom: calc(var(--section-padding-mobile) / 2) !important;
+  }
+
+  main > section.blogs-page-half-space.blogs-title-no-pb {
+    padding-bottom: 0 !important;
+  }
+}
+
+/* Fixed navbar overlap guard:
+   offset the first top-level section on every public page so fixed navbar
+   never overlaps the first viewport block. */
+.public-main > section:first-of-type,
+.public-main > .section:first-of-type {
+  margin-top: var(--navbar-height);
+}
+
+/* Featured Projects section gets a tighter vertical rhythm so heading,
+   subtitle and 3 cards fit within shorter laptop viewports. */
+main > section.section.featured-projects-section {
+  padding-top: clamp(16px, 2.8vh, 24px) !important;
+  padding-bottom: clamp(16px, 2.8vh, 24px) !important;
+}
+
+main > section.section.featured-projects-section .grid {
+  gap: clamp(10px, 0.9vw, 14px) !important;
+}
+
+@media (max-width: 1023px) {
+  main > section.section.featured-projects-section {
+    padding-top: clamp(18px, 3.2vh, 26px) !important;
+    padding-bottom: clamp(18px, 3.2vh, 26px) !important;
+  }
+
+  main > section.section.featured-projects-section .grid {
+    gap: 12px !important;
+  }
+}
+
+/* Use the design token for grid gaps site-wide. This overrides Tailwind
+   `gap-*` utilities where grids are used. */
+.grid[class*="grid-cols"],
+.grid {
+  gap: var(--grid-gutter) !important;
+}
+
+@media (max-width: 1023px) {
+  .type-h1 {
+    font-size: clamp(34px, 8vw, 52px);
+    line-height: 1.15;
+  }
+
+  .type-h2 {
+    font-size: clamp(30px, 6vw, 38px);
+    line-height: 1.2;
+  }
+
+  .type-h3 {
+    font-size: clamp(24px, 5vw, 28px);
+    line-height: 1.25;
+  }
+}
+
+/* --------------------
+   PUBLIC BUTTONS
+   Variants: primary | secondary | text | text-sm
+   States:   default | hover | disabled
+-------------------- */
+
+.pub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: var(--fs-body-16);
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 16px;
+  height: 50px;
+  padding: 0 28px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.pub-btn:disabled,
+.pub-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Primary */
+.pub-btn-primary {
+  background: var(--color-primary);
+  color: var(--text-on-dark);
+  border-color: var(--color-primary);
+}
+
+.pub-btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+}
+
+.pub-btn-primary:disabled,
+.pub-btn-primary[aria-disabled="true"] {
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  border-color: var(--color-disabled-bg);
+}
+
+/* Secondary */
+.pub-btn-secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.pub-btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-primary-soft);
+}
+
+.pub-btn-secondary:disabled,
+.pub-btn-secondary[aria-disabled="true"] {
+  color: var(--color-disabled-text);
+  border-color: var(--color-disabled-text);
+}
+
+/* Text Button */
+.pub-btn-text {
+  background: transparent;
+  color: var(--color-primary);
+  border-color: transparent;
+  padding: 8px 4px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.pub-btn-text:hover:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+.pub-btn-text:disabled,
+.pub-btn-text[aria-disabled="true"] {
+  color: var(--color-disabled-text);
+}
+
+/* Small Text Button */
+.pub-btn-text-sm {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+  padding: 4px 4px;
+  border-radius: 4px;
+  font-size: var(--fs-small-1);
+  font-weight: 400;
+}
+
+.pub-btn-text-sm:hover:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--color-primary);
+}
+
+.pub-btn-text-sm:disabled,
+.pub-btn-text-sm[aria-disabled="true"] {
+  color: var(--color-disabled-text);
+}
+
+/* Small size modifier — for compact placements like navbar */
+.pub-btn-sm {
+  height: 36px;
+  padding: 0 16px;
+  font-size: var(--fs-small-1);
+  border-radius: 8px;
+}
+
+@media (max-width: 767px) {
+
+  .pub-btn.pub-btn-primary,
+  .pub-btn.pub-btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Cards: normalize heading & body sizes inside card containers to match
+   design tokens without changing global heading scale. Targets elements
+   inside rounded card containers (commonly used for Blog/Project/Wishlist). */
+.rounded-2xl .type-h3 {
+  font-size: var(--fs-h4);
+  line-height: var(--lh-h4);
+}
+
+.rounded-2xl .type-body-18 {
+  font-size: var(--fs-body-16);
+  line-height: var(--lh-body-16);
+}
+
+.rounded-2xl .type-body-16,
+.rounded-2xl .type-small-1 {
+  font-size: var(--fs-small-1);
+  line-height: var(--lh-small-1);
+}
+
+/* Ensure CTAs inside card containers stretch full-width and sit at the
+   bottom of the card for consistent placement. Targets buttons/links
+   using the `pub-btn` utility with `w-full`. */
+.rounded-2xl .pub-btn.w-full {
+  margin-top: auto !important;
+  align-self: stretch !important;
+  height: 50px !important;
+  border-radius: 16px !important;
+}

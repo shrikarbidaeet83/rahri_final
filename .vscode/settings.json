@@ -1,0 +1,6 @@
+{
+  "tailwindCSS.validate": false,
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit"
+  }
+}

@@ -1,0 +1,1326 @@
+openapi: 3.0.3
+info:
+  title: Rahri Services API
+  version: 1.0.0
+  description: |
+    API contract aligned with current frontend models in `rahri-web`.
+    This spec covers public read/write endpoints and admin CRUD/reporting endpoints.
+servers:
+  - url: https://api.domain.com
+    description: Production
+  - url: http://localhost:8000
+    description: Local
+tags:
+  - name: Public
+  - name: Admin
+
+paths:
+  /api/properties:
+    get:
+      tags: [Public]
+      summary: List properties for public pages
+      parameters:
+        - in: query
+          name: location
+          schema: { type: string }
+        - in: query
+          name: bhkTypes
+          description: Repeatable query param
+          schema:
+            type: array
+            items: { type: string }
+          style: form
+          explode: true
+        - in: query
+          name: statuses
+          description: Public project statuses
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/ProjectStatus'
+          style: form
+          explode: true
+        - in: query
+          name: budgets
+          schema:
+            type: array
+            items: { type: string }
+          style: form
+          explode: true
+        - in: query
+          name: featuredOnly
+          schema: { type: boolean, default: false }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 12 }
+      responses:
+        '200':
+          description: Property list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedProjectsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags: [Admin]
+      summary: Create property (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PropertyCreateRequest'
+      responses:
+        '201':
+          description: Created property
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Duplicate slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/properties/{slug}:
+    get:
+      tags: [Public]
+      summary: Get property by slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Property details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/admin/properties:
+    get:
+      tags: [Admin]
+      summary: List all properties for admin
+      parameters:
+        - in: query
+          name: status
+          schema:
+            $ref: '#/components/schemas/PropertyLifecycleStatus'
+        - in: query
+          name: projectStatus
+          schema:
+            $ref: '#/components/schemas/ProjectStatus'
+        - in: query
+          name: isFeatured
+          schema: { type: boolean }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Admin property list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedPropertiesResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/admin/properties/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update property by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PropertyUpdateRequest'
+      responses:
+        '200':
+          description: Updated property
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Duplicate slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin]
+      summary: Delete property by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/blogs:
+    get:
+      tags: [Public]
+      summary: List blogs
+      parameters:
+        - in: query
+          name: published
+          schema: { type: boolean, default: true }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+      responses:
+        '200':
+          description: Blog list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedBlogPostsResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags: [Admin]
+      summary: Create blog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlogCreateRequest'
+      responses:
+        '201':
+          description: Created blog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlogResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/blogs/{slug}:
+    get:
+      tags: [Public]
+      summary: Get blog by slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Blog details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlogPostResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/admin/blogs:
+    get:
+      tags: [Admin]
+      summary: List all blogs for admin
+      parameters:
+        - in: query
+          name: published
+          schema: { type: boolean }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Admin blog list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedBlogsResponse'
+
+  /api/admin/blogs/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update blog by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlogUpdateRequest'
+      responses:
+        '200':
+          description: Updated blog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlogResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Admin]
+      summary: Delete blog by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/jobs:
+    get:
+      tags: [Public]
+      summary: List jobs
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Job list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedPublicJobsResponse'
+    post:
+      tags: [Admin]
+      summary: Create job posting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobCreateRequest'
+      responses:
+        '201':
+          description: Created job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+
+  /api/admin/jobs:
+    get:
+      tags: [Admin]
+      summary: List jobs for admin
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Admin job list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedJobsResponse'
+
+  /api/admin/jobs/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update job by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+    delete:
+      tags: [Admin]
+      summary: Delete job by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+
+  /api/testimonials:
+    get:
+      tags: [Public]
+      summary: List testimonials
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Testimonial list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedTestimonialsResponse'
+    post:
+      tags: [Admin]
+      summary: Create testimonial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestimonialCreateRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestimonialResponse'
+
+  /api/admin/testimonials:
+    get:
+      tags: [Admin]
+      summary: List testimonials for admin
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Admin testimonial list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedTestimonialsResponse'
+
+  /api/admin/testimonials/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update testimonial by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestimonialUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestimonialResponse'
+    delete:
+      tags: [Admin]
+      summary: Delete testimonial by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+
+  /api/leads:
+    post:
+      tags: [Public]
+      summary: Submit contact lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadCreateRequest'
+      responses:
+        '201':
+          description: Lead created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/admin/leads:
+    get:
+      tags: [Admin]
+      summary: List leads
+      parameters:
+        - in: query
+          name: fromDate
+          schema: { type: string, format: date }
+        - in: query
+          name: toDate
+          schema: { type: string, format: date }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        '200':
+          description: Lead list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedLeadsResponse'
+
+  /api/job-applications:
+    post:
+      tags: [Public]
+      summary: Submit job application
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobApplicationCreateRequest'
+      responses:
+        '201':
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobApplicationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          description: Resume too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/job-applications:
+    get:
+      tags: [Admin]
+      summary: List job applications
+      parameters:
+        - in: query
+          name: fromDate
+          schema: { type: string, format: date }
+        - in: query
+          name: toDate
+          schema: { type: string, format: date }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        '200':
+          description: Application list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedJobApplicationsResponse'
+
+  /api/admin/activity-logs:
+    get:
+      tags: [Admin]
+      summary: List activity logs
+      parameters:
+        - in: query
+          name: type
+          description: Group filter used by frontend admin logs view
+          schema:
+            type: string
+            enum: [Calls, WhatsApp, Admin]
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        '200':
+          description: Activity log list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedActivityLogsResponse'
+
+components:
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success: { type: boolean, example: false }
+        error: { type: string, example: Validation failed }
+        code: { type: string, example: VALIDATION_ERROR }
+        details:
+          type: object
+          additionalProperties: true
+
+    PaginationMeta:
+      type: object
+      required: [page, limit, total, totalPages]
+      properties:
+        page: { type: integer, minimum: 1 }
+        limit: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 0 }
+
+    PropertyLifecycleStatus:
+      type: string
+      enum: [active, inactive, sold]
+
+    ProjectStatus:
+      type: string
+      enum: [Upcoming, Pre-launch, Ready to Move, Ready Possession]
+
+    FloorPlanType:
+      type: string
+      enum: [1BHK, 2BHK, 3BHK, 4BHK, 5BHK, Villa]
+
+    NearbyType:
+      type: string
+      enum: [school, mall, hospital, metro, park, restaurant]
+
+    BlogBlockType:
+      type: string
+      enum: [title, text, image]
+
+    PropertyBasic:
+      type: object
+      required: [title, location, price]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 150 }
+        location: { type: string, minLength: 1, maxLength: 150 }
+        price: { type: string, minLength: 1, maxLength: 120 }
+
+    GalleryCategory:
+      type: object
+      required: [label, images]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 80 }
+        images:
+          type: array
+          items: { type: string, format: uri }
+
+    Amenity:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        icon: { type: string, maxLength: 80 }
+
+    Specification:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 120 }
+        value: { type: string, minLength: 1, maxLength: 300 }
+
+    FloorPlan:
+      type: object
+      required: [type, image, area]
+      properties:
+        type:
+          $ref: '#/components/schemas/FloorPlanType'
+        image: { type: string, format: uri }
+        area: { type: string, minLength: 1, maxLength: 80 }
+        price: { type: string, maxLength: 120 }
+
+    NearbyLocation:
+      type: object
+      required: [id, type, name, distance]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type:
+          $ref: '#/components/schemas/NearbyType'
+        name: { type: string, minLength: 1, maxLength: 120 }
+        distance: { type: string, minLength: 1, maxLength: 50 }
+        icon: { type: string, maxLength: 80 }
+
+    SeoFields:
+      type: object
+      properties:
+        metaTitle: { type: string, maxLength: 160 }
+        metaDescription: { type: string, maxLength: 300 }
+
+    Property:
+      type: object
+      required:
+        - id
+        - slug
+        - status
+        - projectStatus
+        - isFeatured
+        - basic
+        - gallery
+        - overview
+        - seo
+      properties:
+        id: { type: string, format: uuid }
+        slug:
+          type: string
+          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        status:
+          $ref: '#/components/schemas/PropertyLifecycleStatus'
+        projectStatus:
+          $ref: '#/components/schemas/ProjectStatus'
+        isFeatured: { type: boolean }
+        basic:
+          $ref: '#/components/schemas/PropertyBasic'
+        bhkTypes: { type: string, maxLength: 60 }
+        carpetArea: { type: string, maxLength: 80 }
+        budgetRange: { type: string, maxLength: 80 }
+        gallery:
+          type: array
+          items: { type: string, format: uri }
+        galleryCategories:
+          type: array
+          items:
+            $ref: '#/components/schemas/GalleryCategory'
+        overview: { type: string, minLength: 1, maxLength: 5000 }
+        highlights:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 200 }
+        amenities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amenity'
+        specifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Specification'
+        floorPlans:
+          type: array
+          items:
+            $ref: '#/components/schemas/FloorPlan'
+        nearbyLocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/NearbyLocation'
+        brochureUrl: { type: string, format: uri }
+        mapUrl: { type: string, format: uri }
+        mapEmbedUrl: { type: string, format: uri }
+        locationMap: { type: string, format: uri }
+        seo:
+          $ref: '#/components/schemas/SeoFields'
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    PropertyCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/Property'
+      required:
+        - slug
+        - status
+        - projectStatus
+        - isFeatured
+        - basic
+        - gallery
+        - overview
+        - seo
+      properties:
+        id:
+          readOnly: true
+        createdAt:
+          readOnly: true
+        updatedAt:
+          readOnly: true
+
+    PropertyUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        slug:
+          type: string
+          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        status:
+          $ref: '#/components/schemas/PropertyLifecycleStatus'
+        projectStatus:
+          $ref: '#/components/schemas/ProjectStatus'
+        isFeatured: { type: boolean }
+        basic:
+          $ref: '#/components/schemas/PropertyBasic'
+        bhkTypes: { type: string }
+        carpetArea: { type: string }
+        budgetRange: { type: string }
+        gallery:
+          type: array
+          items: { type: string, format: uri }
+        galleryCategories:
+          type: array
+          items:
+            $ref: '#/components/schemas/GalleryCategory'
+        overview: { type: string }
+        highlights:
+          type: array
+          items: { type: string }
+        amenities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Amenity'
+        specifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Specification'
+        floorPlans:
+          type: array
+          items:
+            $ref: '#/components/schemas/FloorPlan'
+        nearbyLocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/NearbyLocation'
+        brochureUrl: { type: string, format: uri }
+        mapUrl: { type: string, format: uri }
+        mapEmbedUrl: { type: string, format: uri }
+        locationMap: { type: string, format: uri }
+        seo:
+          $ref: '#/components/schemas/SeoFields'
+
+    Project:
+      type: object
+      required: [id, slug, title, description, location, price, image]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        title: { type: string }
+        description: { type: string }
+        location: { type: string }
+        price: { type: string }
+        image: { type: string, format: uri }
+        images:
+          type: array
+          items: { type: string, format: uri }
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        budgetRange: { type: string }
+        bhkTypes: { type: string }
+        carpetArea: { type: string }
+        brochureUrl: { type: string, format: uri }
+        isFeatured: { type: boolean }
+        amenities:
+          type: array
+          items:
+            type: object
+            required: [id, name, icon]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              icon: { type: string }
+        floorPlans:
+          type: array
+          items:
+            $ref: '#/components/schemas/FloorPlan'
+        nearbyLocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/NearbyLocation'
+        galleryCategories:
+          type: array
+          items:
+            $ref: '#/components/schemas/GalleryCategory'
+        mapUrl: { type: string, format: uri }
+        highlights:
+          type: array
+          items: { type: string }
+        specifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Specification'
+
+    BlogBlock:
+      type: object
+      required: [type, value]
+      properties:
+        type:
+          $ref: '#/components/schemas/BlogBlockType'
+        value:
+          type: string
+          minLength: 1
+          maxLength: 12000
+
+    Blog:
+      type: object
+      required: [id, author, published, blocks]
+      properties:
+        id: { type: string, format: uuid }
+        author: { type: string, minLength: 1, maxLength: 120 }
+        published: { type: boolean }
+        blocks:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/BlogBlock'
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    BlogCreateRequest:
+      type: object
+      required: [author, published, blocks]
+      properties:
+        author: { type: string, minLength: 1, maxLength: 120 }
+        published: { type: boolean }
+        blocks:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/BlogBlock'
+
+    BlogUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        author: { type: string, minLength: 1, maxLength: 120 }
+        published: { type: boolean }
+        blocks:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/BlogBlock'
+
+    BlogPost:
+      type: object
+      required: [id, slug, title, description, image]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        title: { type: string }
+        description: { type: string }
+        image: { type: string, format: uri }
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlogBlock'
+        publishedAt: { type: string, format: date }
+        author: { type: string }
+        content: { type: string }
+
+    Job:
+      type: object
+      required: [id, title, location]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, minLength: 1, maxLength: 140 }
+        location: { type: string, minLength: 1, maxLength: 140 }
+        experience: { type: string, maxLength: 140 }
+        description: { type: string, maxLength: 5000 }
+        responsibilities: { type: string, maxLength: 5000 }
+        requirements: { type: string, maxLength: 5000 }
+        benefits: { type: string, maxLength: 5000 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    JobCreateRequest:
+      type: object
+      required: [title, location]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 140 }
+        location: { type: string, minLength: 1, maxLength: 140 }
+        experience: { type: string, maxLength: 140 }
+        description: { type: string, maxLength: 5000 }
+        responsibilities: { type: string, maxLength: 5000 }
+        requirements: { type: string, maxLength: 5000 }
+        benefits: { type: string, maxLength: 5000 }
+
+    JobUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 140 }
+        location: { type: string, minLength: 1, maxLength: 140 }
+        experience: { type: string, maxLength: 140 }
+        description: { type: string, maxLength: 5000 }
+        responsibilities: { type: string, maxLength: 5000 }
+        requirements: { type: string, maxLength: 5000 }
+        benefits: { type: string, maxLength: 5000 }
+
+    PublicJob:
+      type: object
+      required: [id, title, department, location, type, experience, description, responsibilities, requirements, benefits]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        department: { type: string, example: General }
+        location: { type: string }
+        type:
+          type: string
+          enum: [full-time, part-time, contract]
+        experience: { type: string }
+        description: { type: string }
+        responsibilities: { type: string }
+        requirements: { type: string }
+        benefits: { type: string }
+
+    Testimonial:
+      type: object
+      required: [id, name, description, rating]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, minLength: 1, maxLength: 2000 }
+        rating: { type: integer, minimum: 1, maximum: 5, default: 5 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    TestimonialCreateRequest:
+      type: object
+      required: [name, description]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, minLength: 1, maxLength: 2000 }
+        rating: { type: integer, minimum: 1, maximum: 5, default: 5 }
+
+    TestimonialUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, minLength: 1, maxLength: 2000 }
+        rating: { type: integer, minimum: 1, maximum: 5, default: 5 }
+
+    LeadCreateRequest:
+      type: object
+      required: [name, phone, message]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, minLength: 7, maxLength: 20 }
+        message: { type: string, minLength: 1, maxLength: 3000 }
+        rooms: { type: string, maxLength: 50 }
+        location: { type: string, maxLength: 120 }
+
+    Lead:
+      type: object
+      required: [id, name, phone, message, date]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        message: { type: string }
+        rooms: { type: string }
+        location: { type: string }
+        date: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    JobApplicationCreateRequest:
+      type: object
+      required: [jobTitle, name, phone, email, qualification, resume]
+      properties:
+        jobTitle: { type: string, minLength: 1, maxLength: 140 }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        phone: { type: string, minLength: 7, maxLength: 20 }
+        email: { type: string, format: email, maxLength: 254 }
+        qualification: { type: string, minLength: 1, maxLength: 200 }
+        resume:
+          type: string
+          format: binary
+
+    JobApplication:
+      type: object
+      required: [id, jobTitle, name, phone, email, qualification, resumeName, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        jobTitle: { type: string }
+        name: { type: string }
+        phone: { type: string }
+        email: { type: string, format: email }
+        qualification: { type: string }
+        resumeName: { type: string }
+        resumeUrl: { type: string, format: uri }
+        resumeMimeType: { type: string }
+        resumeSizeBytes: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+
+    ActivityLog:
+      type: object
+      required: [id, action, timestamp]
+      properties:
+        id: { type: string, format: uuid }
+        action: { type: string, minLength: 1, maxLength: 300 }
+        timestamp: { type: string, format: date-time }
+        type:
+          type: string
+          enum: [Calls, WhatsApp, Admin]
+
+    PropertyResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          $ref: '#/components/schemas/Property'
+
+    ProjectResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          $ref: '#/components/schemas/Project'
+
+    BlogResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          $ref: '#/components/schemas/Blog'
+
+    BlogPostResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          $ref: '#/components/schemas/BlogPost'
+
+    JobResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          $ref: '#/components/schemas/Job'
+
+    TestimonialResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          $ref: '#/components/schemas/Testimonial'
+
+    LeadResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          $ref: '#/components/schemas/Lead'
+
+    JobApplicationResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          $ref: '#/components/schemas/JobApplication'
+
+    PagedProjectsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedPropertiesResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedBlogsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Blog'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedBlogPostsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlogPost'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedJobsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Job'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedPublicJobsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicJob'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedTestimonialsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Testimonial'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedLeadsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lead'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedJobApplicationsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobApplication'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PagedActivityLogsResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityLog'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'

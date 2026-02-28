@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --background: var(--bg-1);
+  --foreground: var(--text-primary);
+  --sub-text: var(--text-secondary);
+  --primary: var(--color-primary);
+  --text-1-light-bg: var(--text-primary);
+  --sub-text-1-light-bg: var(--text-secondary);
+  --text-2-dark-bg: var(--text-on-dark);
+  --sub-text-2-dark-bg: var(--text-on-dark-sub);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-lato);
+  --font-mono: var(--font-geist-mono);
+  --color-white: var(--bg-1);
+  --color-gray-50: var(--bg-2);
+  /* Map design system text tokens to Tailwind gray scale */
+  --color-gray-900: var(--text-1-light-bg);
+  --color-gray-800: #1a2540;
+  --color-gray-700: #2d3a52;
+  --color-gray-600: #4a5568;
+  --color-gray-500: var(--sub-text-1-light-bg);
+  --color-gray-400: #9ca3af;
+  --color-green-500: var(--color-success);
+  --color-green-600: var(--color-success);
+  --color-red-500: var(--color-error);
+  --color-red-600: var(--color-error);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-lato), Arial, Helvetica, sans-serif;
+}
+
+.text-on-light {
+  color: var(--text-1-light-bg);
+}
+
+.subtext-on-light {
+  color: var(--sub-text-1-light-bg);
+}
+
+.text-on-dark {
+  color: var(--text-2-dark-bg);
+}
+
+.subtext-on-dark {
+  color: var(--sub-text-2-dark-bg);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (max-width: 767px) {
+  .mobile-stack-list {
+    display: block;
+    padding-bottom: 20px;
+  }
+
+  .mobile-stack-item {
+    position: sticky;
+    top: calc(var(--navbar-height, 84px) + (var(--stack-index, 0) * 8px));
+    z-index: calc(20 + var(--stack-index, 0));
+    transform: scale(calc(1 - (var(--stack-index, 0) * 0.006)));
+    transition: transform 220ms ease;
+  }
+
+  .mobile-stack-item+.mobile-stack-item {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-stack-item {
+    transition: none !important;
+  }
+}
